@@ -4,8 +4,10 @@ import {
   addTeam,
   emptyCourt,
   findNameProblem,
+  moveTeam,
   recordWin,
   removeTeam,
+  setWins,
   type Court,
   type PlayingTeam,
 } from "./rules.ts";
@@ -130,7 +132,43 @@ describe("removing a team", () => {
   });
 });
 
-test("the always-true rules hold through 5,000 random wins, adds and removals", () => {
+describe("moving a team in Modify", () => {
+  const moves: [string, string, string, number, string][] = [
+    ["waiting teams change order", "A(1) v B(0) | C, D, E", "E", 2, "A(1) v B(0) | E, C, D"],
+    ["to the very back", "A(1) v B(0) | C, D, E", "C", 4, "A(1) v B(0) | D, E, C"],
+    ["playing teams swap and keep their wins", "A(1) v B(0) | C", "A", 1, "B(0) v A(1) | C"],
+    ["a team moved into waiting loses its win", "A(1) v B(0) | C, D", "A", 2, "B(0) v C(0) | A, D"],
+    ["a team moved onto the court starts at 0", "A(0) v B(1) | C, D", "D", 0, "D(0) v A(0) | B, C"],
+    ["the team that stays on keeps its win", "A(1) v B(0) | C, D", "C", 1, "A(1) v C(0) | B, D"],
+    ["a team alone stays where it is", "empty v B(1) | nobody", "B", 0, "empty v B(1) | nobody"],
+  ];
+  for (const [title, before, name, position, after] of moves) {
+    test(title, () => {
+      assert.equal(show(moveTeam(read(before), name, position)), after);
+    });
+  }
+});
+
+describe("setting wins in Modify", () => {
+  test("setting one team to 1 sets the other to 0", () => {
+    assert.equal(show(setWins(read("A(1) v B(0) | C"), "B", 1)), "A(0) v B(1) | C");
+  });
+
+  test("setting a team to 0 leaves the other alone", () => {
+    assert.equal(show(setWins(read("A(1) v B(0) | C"), "A", 0)), "A(0) v B(0) | C");
+    assert.equal(show(setWins(read("A(1) v B(0) | C"), "B", 0)), "A(1) v B(0) | C");
+  });
+
+  test("works for a team alone on court", () => {
+    assert.equal(show(setWins(read("A(0) v empty | nobody"), "A", 1)), "A(1) v empty | nobody");
+  });
+
+  test("is refused for a waiting team", () => {
+    assert.throws(() => setWins(read("A(0) v B(0) | C"), "C", 1), /not playing/);
+  });
+});
+
+test("the always-true rules hold through 5,000 random changes of every kind", () => {
   // A fixed starting number gives the same "random" steps on every run,
   // so a failure can be repeated.
   let seed = 1;
@@ -146,7 +184,7 @@ test("the always-true rules hold through 5,000 random wins, adds and removals", 
 
   for (let step = 0; step < 5000; step++) {
     const before = show(court);
-    const action = random(4);
+    const action = random(6);
     let after = court;
 
     if (action === 0 && expected.length < 8) {
@@ -156,6 +194,10 @@ test("the always-true rules hold through 5,000 random wins, adds and removals", 
       const leaving = expected[random(expected.length)];
       after = removeTeam(court, leaving);
       expected = expected.filter((name) => name !== leaving);
+    } else if (action === 2 && expected.length > 0) {
+      after = moveTeam(court, expected[random(expected.length)], random(expected.length));
+    } else if (action === 3 && court.top) {
+      after = setWins(court, court.top.name, random(2) === 0 ? 0 : 1);
     } else if (court.top && court.bottom) {
       after = recordWin(court, random(2) === 0 ? court.top.name : court.bottom.name);
     }

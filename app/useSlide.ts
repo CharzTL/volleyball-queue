@@ -21,6 +21,8 @@ export function useSlide(container: RefObject<HTMLElement | null>, court: Court)
 
     const timing = { duration: SLIDE_MS, easing: "cubic-bezier(0.3, 0, 0.1, 1)" };
     for (const team of findTeams()) {
+      // After quick taps a team may still be sliding. Stop that before measuring.
+      team.getAnimations().forEach((slide) => slide.cancel());
       const from = before.get(team.dataset.team ?? "");
       if (!from) {
         team.animate([{ opacity: 0 }, { opacity: 1 }], timing);

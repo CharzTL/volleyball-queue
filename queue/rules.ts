@@ -57,6 +57,38 @@ export function removeTeam(court: Court, name: string): Court {
   });
 }
 
+/**
+ * Moves a team to a new position: 0 is the top place, 1 the bottom place, and 2 the
+ * front of the queue. Only a team that was playing and still is keeps its wins.
+ */
+export function moveTeam(court: Court, name: string, position: number): Court {
+  const names = allNames(court);
+  if (!names.includes(name)) throw new Error(`${name} is not on this court.`);
+  // A team alone has nowhere else to go.
+  if (names.length < 2) return court;
+
+  const others = names.filter((other) => other !== name);
+  const [top, bottom, ...waiting] = [
+    ...others.slice(0, position),
+    name,
+    ...others.slice(position),
+  ];
+  const place = (team: string): PlayingTeam => ({ name: team, wins: winsOf(court, team) });
+  return { top: place(top), bottom: place(bottom), waiting };
+}
+
+/** Sets a playing team's wins. Giving one team a win takes away the other's. */
+export function setWins(court: Court, name: string, wins: 0 | 1): Court {
+  if (court.top?.name !== name && court.bottom?.name !== name) {
+    throw new Error(`${name} is not playing.`);
+  }
+  const update = (team: PlayingTeam | null): PlayingTeam | null => {
+    if (team?.name === name) return { name, wins };
+    return team && wins === 1 ? { name: team.name, wins: 0 } : team;
+  };
+  return { ...court, top: update(court.top), bottom: update(court.bottom) };
+}
+
 /** Says what is wrong with a new team's name, or returns null if it is fine. */
 export function findNameProblem(court: Court, name: string): string | null {
   const trimmed = name.trim();
@@ -78,6 +110,10 @@ function isSameName(a: string, b: string): boolean {
 function allNames(court: Court): string[] {
   const playing = [court.top, court.bottom].filter((team) => team !== null);
   return [...playing.map((team) => team.name), ...court.waiting];
+}
+
+function winsOf(court: Court, name: string): 0 | 1 {
+  return [court.top, court.bottom].find((team) => team?.name === name)?.wins ?? 0;
 }
 
 /** Moves teams from the front of the queue into empty places, top place first. */

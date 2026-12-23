@@ -10,17 +10,19 @@ import {
   type PlayingTeam,
 } from "../queue/rules.ts";
 import { AddTeamDialog } from "./AddTeamDialog.tsx";
+import { ModifyDialog } from "./ModifyDialog.tsx";
 import { RemoveTeamDialog } from "./RemoveTeamDialog.tsx";
 import { SLIDE_MS, useSlide } from "./useSlide.ts";
 
 export function CourtView({ title }: { title: string }) {
   const [court, setCourt] = useState<Court>(emptyCourt);
   const [teamToRemove, setTeamToRemove] = useState<string | null>(null);
+  const [isModifying, setIsModifying] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const section = useRef<HTMLElement>(null);
+  const teams = useRef<HTMLDivElement>(null);
   const addDialog = useRef<HTMLDialogElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
-  const rememberPlaces = useSlide(section, court);
+  const rememberPlaces = useSlide(teams, court);
 
   function change(next: Court) {
     rememberPlaces();
@@ -75,8 +77,10 @@ export function CourtView({ title }: { title: string }) {
     );
   }
 
+  const isEmpty = top === null && bottom === null;
+
   return (
-    <section className="court" aria-label={title} ref={section}>
+    <section className="court" aria-label={title}>
       <header>
         <h2>{title}</h2>
         <button className="add" aria-label={`Add team to ${title}`} onClick={openAddTeam}>
@@ -84,24 +88,36 @@ export function CourtView({ title }: { title: string }) {
         </button>
       </header>
 
-      <div className="floor">
-        {place(top, true)}
-        <div className="net" />
-        {place(bottom, top !== null)}
+      <div ref={teams}>
+        <div className="floor">
+          {place(top, true)}
+          <div className="net" />
+          {place(bottom, top !== null)}
+        </div>
+
+        {waiting.length > 0 && (
+          <>
+            <p className="divider">{waiting.length} waiting</p>
+            <ol className="waiting">
+              {waiting.map((name) => (
+                <li className="waiting-row team" key={name} data-team={name}>
+                  <RemoveButton name={name} onClick={() => setTeamToRemove(name)} />
+                  <span className="name">{name}</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
       </div>
 
-      {waiting.length > 0 && (
-        <>
-          <p className="divider">{waiting.length} waiting</p>
-          <ol className="waiting">
-            {waiting.map((name) => (
-              <li className="team" key={name} data-team={name}>
-                <RemoveButton name={name} onClick={() => setTeamToRemove(name)} />
-                <span className="name">{name}</span>
-              </li>
-            ))}
-          </ol>
-        </>
+      {!isEmpty && (
+        <button
+          className="open-modify"
+          aria-label={`Modify ${title}`}
+          onClick={() => setIsModifying(true)}
+        >
+          Modify
+        </button>
       )}
 
       <AddTeamDialog
@@ -117,6 +133,14 @@ export function CourtView({ title }: { title: string }) {
           name={teamToRemove}
           onRemove={() => change(removeTeam(court, teamToRemove))}
           onClose={() => setTeamToRemove(null)}
+        />
+      )}
+      {isModifying && (
+        <ModifyDialog
+          courtTitle={title}
+          court={court}
+          onDone={change}
+          onClose={() => setIsModifying(false)}
         />
       )}
     </section>

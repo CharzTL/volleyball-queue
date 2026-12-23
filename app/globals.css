@@ -219,7 +219,16 @@ h2 {
   list-style: none;
 }
 
-.waiting .team {
+.open-modify {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.waiting-row {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr);
   align-items: center;
@@ -283,6 +292,82 @@ input {
 
 h3 + .choices {
   margin-top: 20px;
+}
+
+/* Modify: the list scrolls if it is long, while Cancel and Done stay in view. */
+.modify {
+  width: min(440px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin-top: 12px;
+  padding: 16px;
+  background: var(--page);
+}
+
+.modify[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.edit-list {
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+.edit-row {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 4px 0 4px 12px;
+}
+
+.edit-row .name {
+  flex: 1;
+  min-width: 0;
+}
+
+.floor .edit-row .name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.modify .empty-place {
+  min-height: 52px;
+}
+
+.arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+}
+
+.arrow:disabled {
+  color: #b4bccb;
+  cursor: default;
+}
+
+.set-wins {
+  display: flex;
+  flex: none;
+  margin: 0 2px 0 8px;
+  border-radius: 10px;
+  background: #e3e7ef;
+}
+
+.set-wins button {
+  color: var(--quiet);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.set-wins button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+
+.modify .choices button:not(.primary) {
+  background: white;
 }
 
 .choices button {

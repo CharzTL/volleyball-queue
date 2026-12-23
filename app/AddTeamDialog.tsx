@@ -23,7 +23,14 @@ export function AddTeamDialog({ courtTitle, court, dialogRef, inputRef, onCreate
       return;
     }
     onCreate(name);
+    close();
+  }
+
+  // Do not reset in the browser's close event. It arrives late, and would erase what
+  // someone has started typing if they reopen the pop-up quickly.
+  function close() {
     dialogRef.current?.close();
+    reset();
   }
 
   function reset() {
@@ -32,7 +39,7 @@ export function AddTeamDialog({ courtTitle, court, dialogRef, inputRef, onCreate
   }
 
   return (
-    <dialog ref={dialogRef} aria-labelledby={`${id}-title`} onClose={reset}>
+    <dialog ref={dialogRef} aria-labelledby={`${id}-title`} onCancel={reset}>
       <form onSubmit={submit}>
         <h3 id={`${id}-title`}>Add team to {courtTitle}</h3>
         <label htmlFor={`${id}-name`}>Team name</label>
@@ -54,7 +61,7 @@ export function AddTeamDialog({ courtTitle, court, dialogRef, inputRef, onCreate
           {problem}
         </p>
         <div className="choices">
-          <button type="button" onClick={() => dialogRef.current?.close()}>
+          <button type="button" onClick={close}>
             Cancel
           </button>
           <button type="submit" className="primary">
