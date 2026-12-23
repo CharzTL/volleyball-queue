@@ -68,10 +68,14 @@ Each court has all of these.
 - The keyboard opens straight away. Joining takes two taps plus typing. The limit is three.
 - The team joins the back of that court's queue, or goes straight on if a place is empty.
 - ASSUMED: names are 1 to 20 characters after trimming spaces, and a court cannot have
-  two teams with the same name.
+  two teams with the same name. Capitals don't matter: "Net Gains" and "net gains" are
+  the same name.
 
 **Wins.** Each playing team shows its win count beside a "+1 win" button. Tapping it
 applies the queue rules immediately. It is disabled when only one team is on court.
+After a win, that court's "+1 win" buttons are also disabled while the teams slide to
+their new places (under half a second), so an accidental double tap counts once. The
+pause still applies when reduced motion is on.
 
 **Waiting divider.** Separates playing teams from waiting teams and shows how many are
 waiting. It appears only when the court has three or more teams.
@@ -101,7 +105,9 @@ the page open, and a page left open overnight must show the empty courts.
 
 - A change on one phone appears on the others within about two seconds, without refreshing.
 - Two players may tap "+1 win" for the same game. It must count once. Each tap says which
-  game it is for, and the server ignores it if that game is already over.
+  game it is for, and the server ignores it if that game is already over. Replacing a
+  playing team also ends that game, so a late tap for the old matchup is ignored. The
+  team that stayed still keeps its wins. Game numbers are never shown to players.
 - Two people adding teams at the same moment must both succeed.
 - If the queue changes while someone is in Modify, do not overwrite it on Done. Show the
   latest queue and let them try again.
