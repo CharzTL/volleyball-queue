@@ -1,0 +1,126 @@
+/* Looks to compare. Each one only changes the values named at the top of globals.css.
+   Once we choose, move the winner's values there and delete this file and LookPicker. */
+
+/* Today's colours with depth: shadows, painted court lines, buttons with an edge. */
+[data-look="raised"] {
+  --page: #e9eef6;
+  --page-fill: linear-gradient(#f6f9fd, #dde5f1);
+  --court: linear-gradient(160deg, #3b82ec, #1c50b4);
+  --court-frame: inset 0 0 0 2px #1a4698, inset 0 0 0 4px #ffffffd9, 0 10px 22px -8px #1a469899;
+  --card-shadow: 0 1px 2px #14213d1f, 0 4px 10px -3px #14213d2e;
+  --playing-shadow: 0 2px 3px #0b214d4d, 0 6px 12px -4px #0b214d80;
+  --bright: linear-gradient(#ffd862, #ffbe1f);
+  --bright-shadow: inset 0 1px 0 #ffffffa6, 0 2px 0 #c98a00, 0 4px 7px -1px #6b4a0066;
+  --strong: linear-gradient(#2a3b62, #14213d);
+  --strong-shadow: inset 0 1px 0 #ffffff33, 0 2px 0 #080f20, 0 5px 9px -2px #14213d80;
+}
+
+/* The orange court and teal surround of professional indoor volleyball. */
+[data-look="arena"] {
+  --page: #e4f1ef;
+  --page-fill: linear-gradient(#eef7f5, #d3e8e4);
+  --ink: #0d2b2b;
+  --quiet: #3f6060;
+  --line: #a9c9c5;
+  --icon: #4c6f6e;
+  --zero: #577573;
+  --soft: #d9e9e6;
+  --court: linear-gradient(#f0935c, #e98549);
+  --court-frame: inset 0 0 0 4px #0b6b67, inset 0 0 0 6px white, 0 8px 18px -8px #0b4b4899;
+  --playing: #ee8e55;
+  --on-court: #2b1205;
+  --empty-line: #ffffffd9;
+  --net: linear-gradient(white, white);
+  --card-shadow: 0 1px 2px #0d2b2b1f, 0 3px 8px -3px #0d2b2b33;
+  --bright: #ffe34d;
+  --bright-shadow: 0 2px 5px #6b2e0a66;
+  --strong: #0b5c59;
+}
+
+[data-look="arena"] :is(.playing, .on-court) {
+  --ink: #2b1205;
+  --quiet: #4d2510;
+  --icon: #5b2c13;
+  --zero: #6a3518;
+  --off: #f7c3a3;
+  --on-off: #5f3118;
+  --soft: #f9cfb5;
+  --faint: #b3643a;
+}
+
+/* Sand, sea, and the blue boundary tape of a beach court. */
+[data-look="beach"] {
+  --page: #fbf4e6;
+  --page-fill: linear-gradient(#d5eef3, #fbf4e6 220px);
+  --ink: #143c4a;
+  --quiet: #4c6a72;
+  --line: #d9cbab;
+  --icon: #5f7a80;
+  --zero: #64797e;
+  --soft: #ece3cf;
+  --court: linear-gradient(#efd6a0, #e4c382);
+  --court-frame: inset 0 0 0 3px #1c7fa3, 0 8px 18px -8px #7a5a1c80;
+  --on-court: #4a3509;
+  --empty-line: #8a6a2a;
+  --net: repeating-linear-gradient(90deg, #1c5f7a 0 6px, transparent 6px 9px);
+  --card: #fffdf8;
+  --card-shadow: 0 1px 2px #5a43161f, 0 4px 9px -4px #5a431640;
+  --playing-shadow: 0 2px 4px #5a43164d;
+  --bright: #ff8063;
+  --bright-shadow: 0 2px 5px #8a2c1459;
+  --strong: #17627d;
+}
+
+/* Dark, with a lit court. */
+[data-look="night"] {
+  color-scheme: dark;
+  --page: #0e1526;
+  --page-fill: radial-gradient(130% 70% at 50% 0, #1d2b4d, #0b1120);
+  --ink: #f2f5fc;
+  --quiet: #a9b5cf;
+  --line: #3a4767;
+  --icon: #98a5c2;
+  --zero: #8f9cba;
+  --faint: #56627f;
+  --soft: #2b3857;
+  --court: linear-gradient(160deg, #1f9dc4, #3157d6);
+  --court-frame: inset 0 0 0 1px #8fe3ffb3, 0 0 26px -4px #3a8cf5a6;
+  --card: #1b2540;
+  --playing: #131c33;
+  --card-shadow: inset 0 1px 0 #ffffff14, 0 3px 8px #00000059;
+  --playing-shadow: inset 0 1px 0 #ffffff1f, 0 3px 8px #00000066;
+  --control: #1b2540;
+  --popup: #18213a;
+  --off: #2b3857;
+  --on-off: #a9b5cf;
+  --on-bright: #14213d;
+  --bright-shadow: 0 0 14px -3px #ffc93ca6;
+  --strong: #e8edf8;
+  --on-strong: #14213d;
+  --danger-text: #ff9a9a;
+  --shade: #04070fb3;
+  --popup-shadow: 0 16px 48px #000000a6, inset 0 0 0 1px #ffffff1a;
+}
+
+/* The temporary switcher. */
+.look-picker {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  max-width: 420px;
+  margin: 12px auto;
+  padding: 0 12px;
+}
+
+.look-picker button {
+  border-radius: 10px;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.look-picker button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--line);
+}

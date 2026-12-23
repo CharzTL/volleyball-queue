@@ -1,11 +1,46 @@
+/* Every colour and shadow is named for its job, so a look is just a list of values. */
 :root {
+  /* Page and text */
   --page: #eef1f6;
+  --page-fill: var(--page);
   --ink: #14213d;
   --quiet: #526079;
   --line: #c3cad8;
+  --icon: #64718c;
+  --zero: #6f7b94;
+  --faint: #b4bccb; /* Buttons that can't be used. */
+  --soft: #e3e7ef;
+
+  /* The court */
   --court: #2563c9;
+  --court-frame: none;
+  --on-court: white;
+  --empty-line: #ffffff8c;
+  --net: repeating-linear-gradient(90deg, #ffffffb8 0 6px, transparent 6px 9px);
+
+  /* Teams */
+  --card: white;
+  --card-shadow: none;
+  --playing: var(--card);
+  --playing-shadow: none;
+
+  /* Buttons */
   --bright: #ffc93c; /* Only for "+1 win". */
+  --on-bright: #14213d;
+  --bright-shadow: none;
+  --off: #e6e9ef;
+  --on-off: #626d84;
+  --strong: #14213d;
+  --on-strong: white;
+  --strong-shadow: none;
   --danger: #c4262e;
+  --danger-text: #c4262e;
+
+  /* Pop-ups */
+  --control: white;
+  --popup: white;
+  --popup-shadow: 0 16px 48px #14213d40;
+  --shade: #14213d80;
 }
 
 * {
@@ -13,8 +48,13 @@
   margin: 0;
 }
 
-body {
+html {
   background: var(--page);
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--page-fill);
   color: var(--ink);
   -webkit-text-size-adjust: 100%;
 }
@@ -90,8 +130,9 @@ h2 {
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: var(--ink);
-  color: white;
+  background: var(--strong);
+  color: var(--on-strong);
+  box-shadow: var(--strong-shadow);
 }
 
 /* The court */
@@ -99,18 +140,27 @@ h2 {
   padding: 8px;
   border-radius: 16px;
   background: var(--court);
+  box-shadow: var(--court-frame);
 }
 
 .net {
   height: 3px;
   margin: 5.5px 0;
-  background: repeating-linear-gradient(90deg, #ffffffb8 0 6px, transparent 6px 9px);
+  background: var(--net);
 }
 
 .team {
   position: relative;
   border-radius: 10px;
-  background: white;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--card-shadow);
+}
+
+.playing,
+.on-court {
+  background: var(--playing);
+  box-shadow: var(--playing-shadow);
 }
 
 .playing {
@@ -141,7 +191,7 @@ h2 {
   place-items: center;
   width: 44px;
   margin: 0 -7px 0 -3px;
-  color: #64718c;
+  color: var(--icon);
 }
 
 /* Overlap the edges a little so the card stays compact and matches an empty place. */
@@ -159,12 +209,14 @@ h2 {
 }
 
 .wins-0 {
-  color: #6f7b94;
+  color: var(--zero);
 }
 
 .win {
   min-width: 71px;
   background: var(--bright);
+  color: var(--on-bright);
+  box-shadow: var(--bright-shadow);
   font-size: 14px;
   font-weight: 700;
 }
@@ -174,8 +226,9 @@ h2 {
 }
 
 .win:disabled {
-  background: #e6e9ef;
-  color: #626d84;
+  background: var(--off);
+  color: var(--on-off);
+  box-shadow: none;
   cursor: default;
 }
 
@@ -187,15 +240,15 @@ h2 {
   gap: 8px;
   width: 100%;
   min-height: 90px;
-  border: 2px dashed #ffffff8c;
+  border: 2px dashed var(--empty-line);
   border-radius: 10px;
-  color: white;
+  color: var(--on-court);
   font-size: 14px;
   font-weight: 600;
 }
 
 .empty-place:focus-visible {
-  outline-color: white;
+  outline-color: var(--on-court);
 }
 
 /* The queue */
@@ -249,12 +302,12 @@ dialog {
   border: 0;
   border-radius: 16px;
   color: var(--ink);
-  background: white;
-  box-shadow: 0 16px 48px #14213d40;
+  background: var(--popup);
+  box-shadow: var(--popup-shadow);
 }
 
 dialog::backdrop {
-  background: #14213d80;
+  background: var(--shade);
 }
 
 h3 {
@@ -277,14 +330,14 @@ input {
   padding: 0 12px;
   border: 1px solid #7d889f;
   border-radius: 10px;
-  background: white;
+  background: var(--control);
   font-size: 16px; /* Smaller text makes iPhones zoom in. */
 }
 
 .problem {
   min-height: 20px;
   margin: 6px 0 10px;
-  color: var(--danger);
+  color: var(--danger-text);
   font-size: 14px;
   line-height: 20px;
 }
@@ -326,7 +379,7 @@ h3 + .choices {
   border-radius: 16px;
   overflow: clip;
   background: var(--page);
-  box-shadow: 0 16px 48px #14213d40;
+  box-shadow: var(--popup-shadow);
 }
 
 /* Cancel and Done stay in view while a long list scrolls behind them. */
@@ -411,7 +464,7 @@ h3 + .choices {
   display: grid;
   place-items: center;
   height: 44px;
-  color: #64718c;
+  color: var(--icon);
   touch-action: none; /* Dragging here must not scroll. */
 }
 
@@ -434,7 +487,7 @@ h3 + .choices {
 }
 
 .arrow:disabled {
-  color: #b4bccb;
+  color: var(--faint);
   cursor: default;
 }
 
@@ -454,7 +507,7 @@ h3 + .choices {
 .set-wins button {
   width: 48px;
   border-radius: 10px 0 0 10px;
-  background: #e3e7ef;
+  background: var(--soft);
   color: var(--quiet);
   font-size: 16px;
   font-weight: 700;
@@ -465,12 +518,12 @@ h3 + .choices {
 }
 
 .set-wins button[aria-pressed="true"] {
-  background: var(--ink);
-  color: white;
+  background: var(--strong);
+  color: var(--on-strong);
 }
 
 .modify .choices button:not(.primary) {
-  background: white;
+  background: var(--control);
 }
 
 .choices button {
@@ -480,9 +533,10 @@ h3 + .choices {
 }
 
 .choices .primary {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: white;
+  border: 0;
+  background: var(--strong);
+  color: var(--on-strong);
+  box-shadow: var(--strong-shadow);
 }
 
 .choices .danger {
