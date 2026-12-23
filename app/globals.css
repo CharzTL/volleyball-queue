@@ -310,36 +310,96 @@ h3 + .choices {
 }
 
 .edit-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content; /* Scroll a long list instead of squashing it. */
   min-height: 0;
   overflow: hidden auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.edit-list > * {
+  grid-column: 1;
+}
+
+/* The court is drawn behind the first two teams. */
+.edit-list .floor {
+  grid-row: 1 / 4;
+}
+
+.edit-list .net {
+  grid-row: 2;
+  z-index: 0;
+  margin: 5px 8px;
+}
+
+.edit-list .divider {
+  grid-row: 4;
 }
 
 .edit-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 44px 44px;
   align-items: center;
-  min-height: 52px;
-  padding: 4px 0 4px 12px;
+  min-height: 48px;
+  margin-bottom: 6px;
+  padding: 2px 0;
 }
 
-.edit-row .name {
-  flex: 1;
-  min-width: 0;
+.edit-row.on-court {
+  margin: 0 8px;
+  padding-bottom: 8px;
 }
 
-.floor .edit-row .name {
+.edit-row.on-court .name {
   font-size: 15px;
   font-weight: 700;
 }
 
-.modify .empty-place {
-  min-height: 52px;
+.edit-list .empty-place {
+  z-index: 0;
+  width: auto;
+  margin: 0 8px;
+}
+
+.edit-list .top-place {
+  grid-row: 1;
+  margin-top: 8px;
+}
+
+.edit-list .bottom-place {
+  grid-row: 3;
+  margin-bottom: 8px;
+}
+
+.edit-row[data-dragging] {
+  z-index: 2;
+  box-shadow: 0 6px 20px #14213d4d;
+}
+
+.grip {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  color: #64718c;
+  cursor: grab;
+  touch-action: none; /* Dragging here must not scroll the list. */
+  -webkit-touch-callout: none;
+}
+
+.grip svg {
+  stroke-width: 3;
+}
+
+[data-dragging] .grip {
+  cursor: grabbing;
 }
 
 .arrow {
   display: grid;
-  flex: none;
   place-items: center;
-  width: 44px;
 }
 
 .arrow:disabled {
@@ -348,17 +408,29 @@ h3 + .choices {
 }
 
 .set-wins {
+  grid-column: 2 / -1;
   display: flex;
-  flex: none;
-  margin: 0 2px 0 8px;
-  border-radius: 10px;
-  background: #e3e7ef;
+  align-items: center;
+  margin-right: 8px;
+}
+
+.set-wins span {
+  flex: 1;
+  color: var(--quiet);
+  font-size: 14px;
 }
 
 .set-wins button {
+  width: 48px;
+  border-radius: 10px 0 0 10px;
+  background: #e3e7ef;
   color: var(--quiet);
   font-size: 16px;
   font-weight: 700;
+}
+
+.set-wins button:last-child {
+  border-radius: 0 10px 10px 0;
 }
 
 .set-wins button[aria-pressed="true"] {

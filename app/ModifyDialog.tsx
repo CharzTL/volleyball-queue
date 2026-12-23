@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { moveTeam, setWins, type Court, type PlayingTeam } from "../queue/rules.ts";
+import { moveTeam, setWins, type Court } from "../queue/rules.ts";
+import { useDrag } from "./useDrag.ts";
 import { useModal } from "./useModal.ts";
 import { useSlide } from "./useSlide.ts";
 
@@ -12,21 +13,46 @@ type Props = {
 
 type Direction = "up" | "down";
 
+function namesInOrder({ top, bottom, waiting }: Court): string[] {
+  const playing = [top, bottom].filter((team) => team !== null);
+  return [...playing.map((team) => team.name), ...waiting];
+}
+
 export function ModifyDialog({ courtTitle, court, onDone, onClose }: Props) {
   // Everything here changes the draft. The real court changes only on Done.
   const [draft, setDraft] = useState(court);
   const [lastMove, setLastMove] = useState<{ name: string; direction: Direction } | null>(null);
+  const [dragOrder, setDragOrder] = useState<string[] | null>(null);
+  const draftBeforeDrag = useRef(draft);
   const { dialog, close } = useModal(onClose);
-  const rememberPlaces = useSlide(dialog, draft);
+  const list = useRef<HTMLDivElement>(null);
+  const rememberPlaces = useSlide(list, draft);
   const titleId = useId();
   const arrows = useRef(new Map<string, HTMLButtonElement>());
 
   const { top, bottom, waiting } = draft;
-  const playing = [top, bottom].filter((team) => team !== null);
-  const names = [...playing.map((team) => team.name), ...waiting];
+  const names = namesInOrder(draft);
 
-  // A team that moves on or off the court is redrawn, which would lose a keyboard
-  // user's place. Put it back on the same arrow, or the other one at the end of the list.
+  const grip = useDrag(list, {
+    onStart() {
+      draftBeforeDrag.current = draft;
+      setDragOrder(names);
+    },
+    // Always work from the court before the drag. Teams that are only passed over,
+    // or that go off the court and come back, then keep their wins.
+    onPosition(name, position) {
+      rememberPlaces();
+      setDraft(moveTeam(draftBeforeDrag.current, name, position));
+    },
+    onEnd(dropped) {
+      rememberPlaces();
+      setDraft((latest) => ({ ...(dropped ? latest : draftBeforeDrag.current) }));
+      setDragOrder(null);
+    },
+  });
+
+  // Moving a row can lose a keyboard user's place. Put it back on the same arrow, or
+  // on the other one at the end of the list.
   useLayoutEffect(() => {
     if (!lastMove) return;
     const { name, direction } = lastMove;
@@ -36,6 +62,7 @@ export function ModifyDialog({ courtTitle, court, onDone, onClose }: Props) {
   }, [lastMove]);
 
   function move(name: string, direction: Direction) {
+    if (dragOrder) return;
     rememberPlaces();
     setDraft(moveTeam(draft, name, names.indexOf(name) + (direction === "up" ? -1 : 1)));
     setLastMove({ name, direction });
@@ -64,25 +91,40 @@ export function ModifyDialog({ courtTitle, court, onDone, onClose }: Props) {
     );
   }
 
-  function row(name: string, team?: PlayingTeam) {
+  function row(name: string) {
+    const team = [top, bottom].find((playing) => playing?.name === name);
+    const place = team && (team === top ? "on-court top-place" : "on-court bottom-place");
     return (
-      <div className="edit-row team" key={name} data-team={name}>
+      <div
+        className={`edit-row team ${place ?? ""}`}
+        key={name}
+        data-team={name}
+        // The list is one grid. The court and the divider take its first four rows.
+        style={team ? undefined : { gridRow: 5 + waiting.indexOf(name) }}
+      >
+        {/* Hidden from screen readers, which have the arrows. */}
+        <span className="grip" aria-hidden="true" {...(names.length > 1 && grip(name))}>
+          <svg viewBox="0 0 10 16" width="10" height="16">
+            <path d="M2 2h0M8 2h0M2 8h0M8 8h0M2 14h0M8 14h0" />
+          </svg>
+        </span>
         <span className="name">{name}</span>
+        {arrow(name, "up")}
+        {arrow(name, "down")}
         {team && (
           <div className="set-wins" role="group" aria-label={`Wins for ${name}`}>
+            <span aria-hidden="true">Wins</span>
             {([0, 1] as const).map((wins) => (
               <button
                 key={wins}
                 aria-pressed={team.wins === wins}
-                onClick={() => setDraft(setWins(draft, name, wins))}
+                onClick={() => !dragOrder && setDraft(setWins(draft, name, wins))}
               >
                 {wins}
               </button>
             ))}
           </div>
         )}
-        {arrow(name, "up")}
-        {arrow(name, "down")}
       </div>
     );
   }
@@ -93,18 +135,15 @@ export function ModifyDialog({ courtTitle, court, onDone, onClose }: Props) {
     <dialog className="modify" ref={dialog} aria-labelledby={titleId} onClose={onClose}>
       <h3 id={titleId}>Modify {courtTitle}</h3>
 
-      <div className="edit-list">
-        <div className="floor">
-          {top ? row(top.name, top) : <div className="empty-place" />}
-          <div className="net" />
-          {bottom ? row(bottom.name, bottom) : <div className="empty-place" />}
-        </div>
-        {waiting.length > 0 && (
-          <>
-            <p className="divider">{waiting.length} waiting</p>
-            <div className="waiting">{waiting.map((name) => row(name))}</div>
-          </>
-        )}
+      <div className="edit-list" ref={list}>
+        <div className="floor" />
+        <div className="net" />
+        {!top && <div className="empty-place top-place" />}
+        {!bottom && <div className="empty-place bottom-place" />}
+        {waiting.length > 0 && <p className="divider">{waiting.length} waiting</p>}
+        {/* During a drag the rows only change place on screen. Moving them in the page
+            itself could make a phone lose track of the finger. */}
+        {(dragOrder ?? names).map(row)}
       </div>
 
       <p className="for-screen-readers" role="status">
