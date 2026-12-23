@@ -11,3 +11,5 @@
 # Downloaded or generated files that can be recreated
 node_modules/
 .next/
+next-env.d.ts
+*.tsbuildinfo

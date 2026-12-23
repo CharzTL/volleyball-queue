@@ -1,0 +1,304 @@
+:root {
+  --page: #eef1f6;
+  --ink: #14213d;
+  --quiet: #526079;
+  --line: #c3cad8;
+  --court: #2563c9;
+  --bright: #ffc93c; /* Only for "+1 win". */
+  --danger: #c4262e;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation; /* No double-tap zoom. */
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.for-screen-readers {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Two columns at every width. Court 2 takes the second one. */
+.courts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px;
+}
+
+.court header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 2px;
+  margin-bottom: 8px;
+}
+
+h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.add {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--ink);
+  color: white;
+}
+
+/* The court */
+.floor {
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--court);
+}
+
+.net {
+  height: 3px;
+  margin: 5.5px 0;
+  background: repeating-linear-gradient(90deg, #ffffffb8 0 6px, transparent 6px 9px);
+}
+
+.team {
+  position: relative;
+  border-radius: 10px;
+  background: white;
+}
+
+.playing {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 90px;
+  padding: 0 8px 8px 0;
+}
+
+.name {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 17px;
+}
+
+.playing .name {
+  grid-column: 2 / -1;
+  padding: 4px 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* The tap area is 44 wide, but the name may start closer to the small icon. */
+.remove {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  margin: 0 -7px 0 -3px;
+  color: #64718c;
+}
+
+/* Overlap the edges a little so the card stays compact and matches an empty place. */
+.playing .remove {
+  margin-top: -2px;
+  margin-bottom: -4px;
+}
+
+.wins {
+  grid-column: 1 / 3;
+  padding-left: 13px;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.wins-0 {
+  color: #6f7b94;
+}
+
+.win {
+  min-width: 71px;
+  background: var(--bright);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.win:active {
+  filter: brightness(0.92);
+}
+
+.win:disabled {
+  background: #e6e9ef;
+  color: #626d84;
+  cursor: default;
+}
+
+.empty-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 90px;
+  border: 2px dashed #ffffff8c;
+  border-radius: 10px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.empty-place:focus-visible {
+  outline-color: white;
+}
+
+/* The queue */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 2px 8px;
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+
+.waiting {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.waiting .team {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  min-height: 44px;
+  padding-right: 8px;
+}
+
+/* Pop-ups sit near the top so the phone keyboard does not cover them. */
+dialog {
+  width: min(340px, calc(100% - 32px));
+  margin: 72px auto auto;
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 16px 48px #14213d40;
+}
+
+dialog::backdrop {
+  background: #14213d80;
+}
+
+h3 {
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+label {
+  display: block;
+  margin: 16px 0 6px;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+input {
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid #7d889f;
+  border-radius: 10px;
+  background: white;
+  font-size: 16px; /* Smaller text makes iPhones zoom in. */
+}
+
+.problem {
+  min-height: 20px;
+  margin: 6px 0 10px;
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+h3 + .choices {
+  margin-top: 20px;
+}
+
+.choices button {
+  border: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.choices .primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: white;
+}
+
+.choices .danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: white;
+}

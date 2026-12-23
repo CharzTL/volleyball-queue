@@ -40,5 +40,13 @@ once I decide.
 
 ## Commands
 
-Not set up yet. Once the project runs, put the exact commands here for: install,
-start the app, run all tests, run one test file, typecheck, lint.
+Needs Node.js 26.
+
+- Install: `npm install`
+- Start the app: `npm run dev`, then open http://localhost:3000
+- Run all tests: `node --test`
+- Run one test file: `node --test queue/rules.test.ts`
+- Typecheck: `npm run typecheck` (the tests do not check types)
+- Build the finished app: `npm run build`
+
+Lint is not set up yet. Add its command here once it is.
