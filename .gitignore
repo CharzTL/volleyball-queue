@@ -1,0 +1,13 @@
+# Files git must never record.
+
+# Passwords and keys
+.env
+.env.local
+.env.*.local
+
+# Personal Claude settings for this computer
+.claude/settings.local.json
+
+# Downloaded or generated files that can be recreated
+node_modules/
+.next/
