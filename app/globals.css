@@ -19,6 +19,11 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Keep the page still behind a pop-up. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 button,
 input {
   font: inherit;
@@ -294,30 +299,53 @@ h3 + .choices {
   margin-top: 20px;
 }
 
-/* Modify: the list scrolls if it is long, while Cancel and Done stay in view. */
+/* Modify covers the whole screen, and the box moves inside it. That way a swipe scrolls
+   the box from anywhere, including the dark area around it. */
 .modify {
-  width: min(440px, calc(100% - 24px));
-  max-height: calc(100dvh - 24px);
-  margin-top: 12px;
-  padding: 16px;
-  background: var(--page);
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 12px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-padding: 12px 0 90px;
 }
 
-.modify[open] {
+.modify-box {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 16px 16px 0;
+  border-radius: 16px;
+  overflow: clip;
+  background: var(--page);
+  box-shadow: 0 16px 48px #14213d40;
+}
+
+/* Cancel and Done stay in view while a long list scrolls behind them. */
+.modify .choices {
+  position: sticky;
+  bottom: -12px;
+  margin: -10px -16px 0;
+  padding: 10px 16px 16px;
+  background: var(--page);
 }
 
 .edit-list {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-auto-rows: max-content; /* Scroll a long list instead of squashing it. */
-  min-height: 0;
-  overflow: hidden auto;
+  isolation: isolate; /* Keep a lifted team behind the pinned buttons. */
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .edit-list > * {
@@ -384,16 +412,19 @@ h3 + .choices {
   place-items: center;
   height: 44px;
   color: #64718c;
-  cursor: grab;
-  touch-action: none; /* Dragging here must not scroll the list. */
-  -webkit-touch-callout: none;
+  touch-action: none; /* Dragging here must not scroll. */
 }
 
 .grip svg {
   stroke-width: 3;
 }
 
-[data-dragging] .grip {
+.edit-row {
+  cursor: grab;
+}
+
+.edit-row[data-dragging],
+.edit-row[data-dragging] * {
   cursor: grabbing;
 }
 

@@ -8,6 +8,9 @@ type Handlers = {
   onEnd: (dropped: boolean) => void;
 };
 
+/** A finger resting on a row. It becomes a drag if it stays still, or a scroll if not. */
+type Press = { pointerId: number; x: number; y: number; timer: number };
+
 type Drag = {
   pointerId: number; // Ignore any other finger.
   name: string;
@@ -15,62 +18,94 @@ type Drag = {
   position: number;
   pointerY: number;
   grabbedAt: number; // How far down the row the finger is.
-  // Where the positions are, measured from the top of the list's content.
+  // Where the positions are, measured from the top of the scrolling content.
   top: number;
   bottom: number;
   centers: number[];
   scrollTimer: number;
 };
 
-const SCROLL_EDGE = 36; // Dragging this close to the end of a long list scrolls it.
+const HOLD_MS = 120; // 200 felt slow on a phone. Much less, and slow swipes lift teams.
+const HOLD_WOBBLE = 8; // A still finger can move this many pixels.
+const SCROLL_EDGE = 90; // Dragging this close to the top or bottom scrolls. Covers the pinned buttons.
 const SCROLL_SPEED = 7;
 
 /**
- * Drags rows marked with data-team up and down inside a scrolling list.
- * Spread the result of `grip(name)` onto the part of the row people drag by.
+ * Drags rows marked with data-team up and down inside a scrolling area.
+ * Spread the result of `dragRow(name)` onto each row. A mouse drags straight away, and
+ * so does a finger on the .grip. A finger elsewhere must hold first, so swipes scroll.
  * It only reports positions: the queue rules decide what a move means.
  */
-export function useDrag(list: RefObject<HTMLElement | null>, handlers: Handlers) {
-  const current = useRef<Drag | null>(null);
+export function useDrag(area: RefObject<HTMLElement | null>, handlers: Handlers) {
+  const pressed = useRef<Press | null>(null);
+  const dragging = useRef<Drag | null>(null);
+  const latest = useRef(handlers);
 
-  function start(event: PointerEvent<HTMLElement>, name: string) {
-    const box = list.current;
-    const row = event.currentTarget.closest<HTMLElement>("[data-team]");
-    if (!box || !row || current.current || !event.isPrimary || event.button !== 0) return;
+  function press(event: PointerEvent<HTMLElement>, name: string) {
+    const target = event.target as Element;
+    if (pressed.current || dragging.current || !event.isPrimary || event.button !== 0) return;
+    if (target.closest("button")) return;
 
+    const row = event.currentTarget;
+    const { pointerId, clientX: x, clientY: y } = event;
+    if (event.pointerType !== "touch" || target.closest(".grip")) {
+      lift(row, name, pointerId, y);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      pressed.current = null;
+      lift(row, name, pointerId, y);
+    }, HOLD_MS);
+    pressed.current = { pointerId, x, y, timer };
+  }
+
+  function cancelPress() {
+    if (pressed.current) clearTimeout(pressed.current.timer);
+    pressed.current = null;
+  }
+
+  function lift(row: HTMLElement, name: string, pointerId: number, pointerY: number) {
+    const box = area.current;
+    if (!box || !row.isConnected) return;
     // Keep receiving this finger's movements wherever it goes.
-    event.currentTarget.setPointerCapture(event.pointerId);
+    row.setPointerCapture(pointerId);
 
     const rows = [...box.querySelectorAll<HTMLElement>("[data-team]")];
     rows.forEach((each) => each.getAnimations().forEach((slide) => slide.cancel()));
     const contentTop = box.getBoundingClientRect().top - box.scrollTop;
     const places = rows.map((each) => each.getBoundingClientRect());
 
-    current.current = {
-      pointerId: event.pointerId,
+    dragging.current = {
+      pointerId,
       name,
       row,
       position: rows.indexOf(row),
-      pointerY: event.clientY,
-      grabbedAt: event.clientY - row.getBoundingClientRect().top,
+      pointerY,
+      grabbedAt: pointerY - row.getBoundingClientRect().top,
       top: places[0].top - contentTop,
       bottom: places[places.length - 1].bottom - contentTop,
       centers: places.map((place) => (place.top + place.bottom) / 2 - contentTop),
       scrollTimer: requestAnimationFrame(scrollNearEdge),
     };
     row.dataset.dragging = "";
-    handlers.onStart();
+    latest.current.onStart();
   }
 
   function move(event: PointerEvent<HTMLElement>) {
-    if (current.current?.pointerId !== event.pointerId) return;
-    current.current.pointerY = event.clientY;
+    const waiting = pressed.current;
+    if (waiting?.pointerId === event.pointerId) {
+      const moved = Math.hypot(event.clientX - waiting.x, event.clientY - waiting.y);
+      if (moved > HOLD_WOBBLE) cancelPress();
+      return;
+    }
+    if (dragging.current?.pointerId !== event.pointerId) return;
+    dragging.current.pointerY = event.clientY;
     update();
   }
 
   function update() {
-    const drag = current.current;
-    const box = list.current;
+    const drag = dragging.current;
+    const box = area.current;
     if (!drag || !box) return;
     followFinger();
 
@@ -79,12 +114,12 @@ export function useDrag(list: RefObject<HTMLElement | null>, handlers: Handlers)
     const position = distances.indexOf(Math.min(...distances));
     if (position === drag.position) return;
     drag.position = position;
-    handlers.onPosition(drag.name, position);
+    latest.current.onPosition(drag.name, position);
   }
 
   function followFinger() {
-    const drag = current.current;
-    const box = list.current;
+    const drag = dragging.current;
+    const box = area.current;
     if (!drag || !box) return;
     drag.row.style.transform = "none";
     const contentTop = box.getBoundingClientRect().top - box.scrollTop;
@@ -96,8 +131,8 @@ export function useDrag(list: RefObject<HTMLElement | null>, handlers: Handlers)
   }
 
   function scrollNearEdge() {
-    const drag = current.current;
-    const box = list.current;
+    const drag = dragging.current;
+    const box = area.current;
     if (!drag || !box) return;
     const { top, bottom } = box.getBoundingClientRect();
     const before = box.scrollTop;
@@ -108,33 +143,53 @@ export function useDrag(list: RefObject<HTMLElement | null>, handlers: Handlers)
   }
 
   function end(event: PointerEvent<HTMLElement>, dropped: boolean) {
-    const drag = current.current;
+    if (pressed.current?.pointerId === event.pointerId) cancelPress();
+    const drag = dragging.current;
     if (drag?.pointerId !== event.pointerId) return;
-    current.current = null;
+    dragging.current = null;
     cancelAnimationFrame(drag.scrollTimer);
-    handlers.onEnd(dropped);
+    latest.current.onEnd(dropped);
     drag.row.style.transform = "";
     delete drag.row.dataset.dragging;
   }
 
-  // When the other rows make room, the dragged row's own place moves too.
-  useLayoutEffect(followFinger);
+  useLayoutEffect(() => {
+    latest.current = handlers;
+    // When the other rows make room, the dragged row's own place moves too.
+    followFinger();
+  });
 
-  useEffect(
-    () => () => {
-      if (current.current) cancelAnimationFrame(current.current.scrollTimer);
-      current.current = null;
-    },
-    [],
-  );
+  useEffect(() => {
+    // Once a team is lifted, the same finger must not also scroll. The browser only
+    // allows this from a listener that was added before the touch and is not passive.
+    const box = area.current;
+    const stopScroll = (event: TouchEvent) => {
+      if (dragging.current && event.cancelable) event.preventDefault();
+    };
+    box?.addEventListener("touchmove", stopScroll, { passive: false });
+    return () => {
+      box?.removeEventListener("touchmove", stopScroll);
+      cancelPress();
+      if (dragging.current) cancelAnimationFrame(dragging.current.scrollTimer);
+      dragging.current = null;
+    };
+  }, []);
 
-  return function grip(name: string) {
+  return function dragRow(name: string) {
     return {
-      onPointerDown: (event: PointerEvent<HTMLElement>) => start(event, name),
+      onPointerDown: (event: PointerEvent<HTMLElement>) => press(event, name),
       onPointerMove: move,
       onPointerUp: (event: PointerEvent<HTMLElement>) => end(event, true),
       onPointerCancel: (event: PointerEvent<HTMLElement>) => end(event, false),
-      onLostPointerCapture: (event: PointerEvent<HTMLElement>) => end(event, false),
+      onLostPointerCapture: (event: PointerEvent<HTMLElement>) => {
+        // Lifting moves the finger from the part it touched to the whole row, which
+        // reports a loss for that part. Only losing the row itself ends the drag.
+        if (event.target === event.currentTarget) end(event, false);
+      },
+      // Android opens a menu on a long press.
+      onContextMenu: (event: { preventDefault: () => void }) => {
+        if (pressed.current || dragging.current) event.preventDefault();
+      },
     };
   };
 }

@@ -87,6 +87,10 @@ its place at 0 wins. The other playing team keeps its wins.
 **Modify.** One button per court. It opens an editing mode for that court.
 - Drag teams into any order, including between playing and waiting. Also provide a way to
   reorder without dragging, for accessibility.
+- A finger drags a team by holding anywhere on its card except the buttons, or straight
+  away by its dots. A mouse drags straight away.
+- Swiping anywhere on the screen, including outside the box, scrolls Modify. The page
+  behind stays still.
 - Set each playing team's wins to 0 or 1. Setting one to 1 sets the other to 0.
 - A team moved into waiting loses its wins. A team moved onto the court starts at 0.
 - Done saves everything at once. Cancel changes nothing.

@@ -44,6 +44,8 @@ Needs Node.js 26.
 
 - Install: `npm install`
 - Start the app: `npm run dev`, then open http://localhost:3000
+- Try it on a phone on the same Wi-Fi: `npm run phone`, then open port 3001 at this
+  computer's Wi-Fi address, such as http://10.0.0.207:3001. Run it again after a change.
 - Run all tests: `node --test`
 - Run one test file: `node --test queue/rules.test.ts`
 - Typecheck: `npm run typecheck` (the tests do not check types)

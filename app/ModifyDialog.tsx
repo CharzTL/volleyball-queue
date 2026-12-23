@@ -33,7 +33,7 @@ export function ModifyDialog({ courtTitle, court, onDone, onClose }: Props) {
   const { top, bottom, waiting } = draft;
   const names = namesInOrder(draft);
 
-  const grip = useDrag(list, {
+  const dragRow = useDrag(dialog, {
     onStart() {
       draftBeforeDrag.current = draft;
       setDragOrder(names);
@@ -101,9 +101,10 @@ export function ModifyDialog({ courtTitle, court, onDone, onClose }: Props) {
         data-team={name}
         // The list is one grid. The court and the divider take its first four rows.
         style={team ? undefined : { gridRow: 5 + waiting.indexOf(name) }}
+        {...(names.length > 1 && dragRow(name))}
       >
         {/* Hidden from screen readers, which have the arrows. */}
-        <span className="grip" aria-hidden="true" {...(names.length > 1 && grip(name))}>
+        <span className="grip" aria-hidden="true">
           <svg viewBox="0 0 10 16" width="10" height="16">
             <path d="M2 2h0M8 2h0M2 8h0M8 8h0M2 14h0M8 14h0" />
           </svg>
@@ -133,35 +134,37 @@ export function ModifyDialog({ courtTitle, court, onDone, onClose }: Props) {
 
   return (
     <dialog className="modify" ref={dialog} aria-labelledby={titleId} onClose={onClose}>
-      <h3 id={titleId}>Modify {courtTitle}</h3>
+      <div className="modify-box">
+        <h3 id={titleId}>Modify {courtTitle}</h3>
 
-      <div className="edit-list" ref={list}>
-        <div className="floor" />
-        <div className="net" />
-        {!top && <div className="empty-place top-place" />}
-        {!bottom && <div className="empty-place bottom-place" />}
-        {waiting.length > 0 && <p className="divider">{waiting.length} waiting</p>}
-        {/* During a drag the rows only change place on screen. Moving them in the page
-            itself could make a phone lose track of the finger. */}
-        {(dragOrder ?? names).map(row)}
-      </div>
+        <div className="edit-list" ref={list}>
+          <div className="floor" />
+          <div className="net" />
+          {!top && <div className="empty-place top-place" />}
+          {!bottom && <div className="empty-place bottom-place" />}
+          {waiting.length > 0 && <p className="divider">{waiting.length} waiting</p>}
+          {/* During a drag the rows only change place on screen. Moving them in the page
+              itself could make a phone lose track of the finger. */}
+          {(dragOrder ?? names).map(row)}
+        </div>
 
-      <p className="for-screen-readers" role="status">
-        {lastMove &&
-          `${lastMove.name} is ${position <= 2 ? "playing" : `number ${position - 2} waiting`}`}
-      </p>
+        <p className="for-screen-readers" role="status">
+          {lastMove &&
+            `${lastMove.name} is ${position <= 2 ? "playing" : `number ${position - 2} waiting`}`}
+        </p>
 
-      <div className="choices">
-        <button onClick={close}>Cancel</button>
-        <button
-          className="primary"
-          onClick={() => {
-            onDone(draft);
-            close();
-          }}
-        >
-          Done
-        </button>
+        <div className="choices">
+          <button onClick={close}>Cancel</button>
+          <button
+            className="primary"
+            onClick={() => {
+              onDone(draft);
+              close();
+            }}
+          >
+            Done
+          </button>
+        </div>
       </div>
     </dialog>
   );
