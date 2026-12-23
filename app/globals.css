@@ -57,7 +57,7 @@ svg {
   clip-path: inset(50%);
 }
 
-/* Two columns at every width. Court 2 takes the second one. */
+/* Side by side at every width. */
 .courts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
