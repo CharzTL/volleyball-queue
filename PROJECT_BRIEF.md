@@ -1,8 +1,6 @@
 # Volleyball drop-in queue
 
 This is the spec for version 1. `design-reference.png` shows the intended look.
-Lines marked ASSUMED were not confirmed by us. Build them as written, but keep them
-easy to change.
 
 ## What it is
 
@@ -32,8 +30,7 @@ When a team wins a game:
 A team that stays on keeps its place on screen (top or bottom), and the new team takes
 the empty place. When both go off, the front team takes the top place.
 
-ASSUMED: teams that go off rejoin the queue automatically. A team that is leaving is
-removed with its x.
+Teams that go off rejoin the queue automatically. If a team is leaving, someone taps its x.
 
 ### Worked examples
 
@@ -67,9 +64,9 @@ Each court has all of these.
 **Add team.** Opens a pop-up with a name field, Create and Cancel.
 - The keyboard opens straight away. Joining takes two taps plus typing. The limit is three.
 - The team joins the back of that court's queue, or goes straight on if a place is empty.
-- ASSUMED: names are 1 to 20 characters after trimming spaces, and a court cannot have
-  two teams with the same name. Capitals don't matter: "Net Gains" and "net gains" are
-  the same name.
+- Names are 1 to 20 characters, not counting spaces at the start or end. A court can't
+  have two teams with the same name. Capitals don't matter: "Net Gains" and "net gains"
+  are the same name.
 
 **Wins.** Each playing team shows its win count beside a "+1 win" button. Tapping it
 applies the queue rules immediately. It is disabled when only one team is on court.
@@ -97,7 +94,7 @@ its place at 0 wins. The other playing team keeps its wins.
 
 **Drop-in time.** The next session's date and time appear at the top of the page.
 Times change weekly and are typed in by us. Do not scrape the gym's website.
-- ASSUMED: we edit times directly in the database. There is no admin page.
+- We change the times ourselves in the database, so there's no admin page.
 - The time is only information. The queue works at any hour, so a wrong time never locks
   people out.
 
